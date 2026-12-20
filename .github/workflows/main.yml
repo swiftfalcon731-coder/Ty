@@ -19,21 +19,13 @@ jobs:
           distribution: temurin
           java-version: '11'
 
-      - name: Set up JDK 17 (for sdkmanager)
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Write local.properties
+        run: echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > local.properties
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Build debug APK with JDK 11
-        env:
-          JAVA_HOME: ${{ env.JAVA_HOME_11_X64 }}
+      - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
 
       - name: Upload APK artifact
@@ -41,4 +33,3 @@ jobs:
         with:
           name: app-debug
           path: app/build/outputs/apk/**/*.apk
-          
